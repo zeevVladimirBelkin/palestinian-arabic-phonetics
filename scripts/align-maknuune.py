@@ -24,12 +24,25 @@ def compatible(expected, actual):
 def align(word, phones, relaxed=False):
     gs=graphemes(word); p=tuple(phones)
     if not gs:return []
+    bare=''.join(g[0] for g in gs)
+    article={i for i in range(min(3,len(gs)-2)) if bare[i:i+2]=='\u0627\u0644' and all(c in '\u0648\u0641\u0628\u0643' for c in bare[:i])}
+    sun=set('\u062a\u062b\u062f\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0644\u0646')
     @lru_cache(None)
     def walk(i,j):
         if i==len(gs):return [()] if j==len(p) else []
         g=gs[i]; b=g[0]; marks=[V[c] for c in g[1:] if c in V]
         if len(marks)>1 or any(c not in V and c!="ّ" for c in g[1:]):return []
         opts=[]
+        if i in article:
+            for v in ('a','i','e'): opts.append((1,(v,),'initial-vowel'))
+            if i>0: opts.append((1,(),'article-alif-silent'))
+        if i-1 in article and i+1<len(gs) and bare[i+1] in sun:
+            # Require a doubled following consonant in the reference.
+            if j+1<len(p) and p[j]==p[j+1] and any(compatible(c,p[j]) for c in ALT.get(bare[i+1],{MAP.get(bare[i+1],'')})):
+                opts.append((1,(),'article-lam-silent'))
+        if i==0 and b in '\u0627\u0623\u0625' and marks:
+            for v in marks[0]:
+                if v: opts.append((1,(v,),'initial-vowel'))
         if b=="آ":opts.append((1,("2","aa"),"madda"))
         if b=="\u0647" and i==len(gs)-1 and not marks and i>0 and "\u064f" in gs[i-1]:opts.append((1,(),"suffix-h-silent"))
         if b=="\u0629" and i==len(gs)-1 and not marks:opts.append((1,(),"feminine-silent"))
@@ -38,6 +51,8 @@ def align(word, phones, relaxed=False):
             if b=="ا":cs=set()
             for c in sorted(cs):
                 prefix=(c,c) if "ّ" in g else (c,)
+                if i-2 in article and b in sun and j+1<len(p) and compatible(c,p[j]) and compatible(c,p[j+1]):
+                    prefix=(c,c)
                 for v in marks[0] if marks else (("", "a", "i", "u", "e", "o") if relaxed else ("",)):
                     opts.append((1,prefix+((v,) if v else ()),"explicit" if marks else ("inferred-vowel" if v else "bare")))
                     if v and i+1<len(gs) and gs[i+1] in ("ا","ى","ي","و"):

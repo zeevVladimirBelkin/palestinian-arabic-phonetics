@@ -39,5 +39,6 @@ The Maknuune lexicon inventory and CAPHI++ phonetic-supervision audit are docume
 
 The existing AynAyn resolver remains the baseline; no change should be integrated without measured improvement on external evidence.
 
+The first ONNX Runtime Web prototype for the General Palestinian phonetics checkpoint is documented in docs/onnx-runtime-web-prototype.md. It runs separately from the WebExtension and does not change the existing MSA/hybrid tashkil algorithm.
 
 

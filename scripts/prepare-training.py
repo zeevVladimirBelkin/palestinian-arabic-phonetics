@@ -17,7 +17,7 @@ def mak(t):
   seen.extend(range(i,i+n))
   vs=[p.rstrip('.') for p in phones if p.rstrip('.') in ('a','e','i','o','u','aa','ee','ii','oo','uu')]
   assert len(vs)<=1
-  out[i]['realization']='silent' if not phones else 'vowel' if kind=='madda' else 'consonant'
+  out[i]['realization']='silent' if not phones else 'vowel' if kind in ('madda','initial-vowel') else 'consonant'
   out[i]['phonetic_mark']='none' if not vs else vs[0][0]
   if vs:
    out[i]['phonetic_vowel']=vs[0][0];out[i]['vowel_length']='long' if len(vs[0])==2 else 'short'

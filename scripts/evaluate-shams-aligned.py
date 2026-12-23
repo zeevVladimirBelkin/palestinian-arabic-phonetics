@@ -80,6 +80,7 @@ def pairs(words,refs):
 def main():
     meta=json.loads((B/'neural-tensors-meta.json').read_text())
     Model=runpy.run_path('scripts/train-neural-pilot.py')['Model']
+    article_indices=runpy.run_path('scripts/upgrade-training-schema.py')['article_indices']
     rows=[]; counts=Counter()
     for line in (B/'shams-morphology.jsonl').open(encoding='utf8'):
         r=json.loads(line)
@@ -89,12 +90,17 @@ def main():
         for i,j,n,a in pairs(words,refs):
             g=gs(words[i]); counts['aligned']+=1
             x=[[meta['vocab'].get(z[0],1),meta['marks'][next((M[c] for c in z[1:] if c in M),'_')],int('\u0651' in z)] for z in g]
-            targets=[(k,meta['quality'][v or 'none'],l,real) for k,_,v,l,real in a]
-            targets += [(k+1,0,None,3 if l==1 else 1) for k,n,v,l,real in a if n==2]
+            deterministic=article_indices(''.join(z[0] for z in g))
+            targets=[]
+            for k,span,v,l,real in a:
+                if k in deterministic or g[k][0]=='\u0629': continue
+                targets.append((k,meta['quality'][v or 'none'],l,None if g[k][0]=='\u0629' else real))
+                if span==2 and k+1 not in deterministic and g[k+1][0]!='\u0629':
+                    targets.append((k+1,0,None,3 if l==1 else 1))
             if targets: rows.append((x,targets))
     print(dict(counts), 'vowel positions',sum(len(t) for _,t in rows),flush=True)
     report={}
-    for path in sorted(B.glob('neural-checkpoint-*.pt')):
+    for path in sorted(B.glob('neural-checkpoint-0.5-*.pt')):
         model=Model(len(meta['vocab']),len(meta['marks'])).cuda().eval()
         model.load_state_dict(torch.load(path,weights_only=True))
         c=np.zeros((6,6),dtype=int); lc=np.zeros((2,2),dtype=int); rc=np.zeros((5,5),dtype=int)
@@ -104,7 +110,7 @@ def main():
                 for k,v,length,real in t:
                     c[v,int(q[0,k].argmax())]+=1
                     if length is not None: lc[length,int(l[0,k].argmax())]+=1
-                    rc[real,int(r[0,k].argmax())]+=1
+                    if real is not None: rc[real,int(r[0,k].argmax())]+=1
         den=c.sum(0)+c.sum(1); f=np.divide(2*c.diagonal(),den,out=np.zeros(6),where=den>0)
         report[path.stem]={'accuracy':float(c.trace()/c.sum()),'macro_f1':float(f[1:].mean()),'f1':f.tolist(),'confusion':c.tolist(),'length_accuracy':float(lc.trace()/lc.sum()),'length_confusion':lc.tolist(),'realization_accuracy':float(rc.trace()/rc.sum()),'realization_confusion':rc.tolist(),'silent_f1':float(2*rc[1,1]/max(1,rc[1,:].sum()+rc[:,1].sum()))}
         print(path.stem,report[path.stem],flush=True)
