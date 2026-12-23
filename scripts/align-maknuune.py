@@ -44,8 +44,8 @@ def align(word, phones, relaxed=False):
                         mater=gs[i+1][0]
                         if v=="a" and mater in "\u064a\u0648":
                             opts.append((2,prefix+("ee" if mater=="\u064a" else "oo",),"monophthong"))
-                        if v in "uo" and mater=="\u0648" and i+2==len(gs):
-                            opts.append((2,prefix+("o",),"final-short-o"))
+                        if v in "uo" and mater=="\u0648":
+                            opts.append((2,prefix+("o",),"final-short-o" if i+2==len(gs) else "medial-short-o"))
                         if (v=="a" and mater in "اى") or (v in "ie" and mater=="ي") or (v in "uo" and mater=="و"):
                             opts.append((2,prefix+(LONG[v],),"long"))
         # Orthographic feminine ending: preceding vowel already supplies e/a.
