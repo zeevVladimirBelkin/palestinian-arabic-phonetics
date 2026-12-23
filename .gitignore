@@ -1,0 +1,8 @@
+/build/
+/.cache/
+__pycache__/
+*.pyc
+/.venv/
+# Local third-party source corpora (keep their licenses and aggregate reports)
+data/maknuune-v1.zip
+data/maknuune-v1.0.1/*.tsv
