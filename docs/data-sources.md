@@ -1,0 +1,87 @@
+# Linguistic Data Sources, Experiments, and Provenance
+
+This catalogue distinguishes data shipped in AynAyn, research-only material, and evaluation sets. A file's presence in the workspace does not imply that it is loaded by the extension or may be redistributed.
+
+## Status definitions
+
+- **Runtime**: a source or a documented derivative is loaded by the browser extension.
+- **Research**: used by offline analysis, training, prototyping, or rule discovery; not necessarily shipped.
+- **Evaluation**: used to measure quality. Held-out evaluation material must not influence rules, weights, thresholds, or model selection.
+- **Planned / not found**: discussed as a candidate but not found integrated in the audited workspace. Re-check before acquisition or use.
+
+## Integrated and locally available resources
+
+| Resource | Version / provenance | License / use conditions | Local location | Status and role |
+|---|---|---|---|---|
+| Maknuune | v1.0.1; Palestinian Arabic lexical resource; CAPHI++ pronunciations | CC BY-SA 4.0; retain attribution and share-alike obligations for covered derivatives | `data/maknuune-v1.0.1/`; analysis and aligned derivatives in `build/` | **Research + partial Runtime**. Runtime currently uses selected derived lexical subsets, not the complete corpus. See [Maknuune analysis](maknuune-analysis.md), [lexicon notes](palestinian-lexicon.md), `scripts/align-maknuune.py`, `scripts/analyze-maknuune.py`, `scripts/build-maknuune-unified.py`. |
+| SHAMS | Palestinian Arabic speech corpus; corpus release and annotations as locally licensed | Check `data/LICENSE` and upstream terms before redistribution; audio and annotations may have separate conditions | Evaluation inputs are referenced by scripts/build outputs; see README and experiment artifacts | **Research + Evaluation**. Human pronunciation reference. Existing 230-segment Dev/Holdout split is not proven speaker-independent because speaker IDs are unavailable in the audited split. |
+| UniMorph Arabic / CalimaStar-derived paradigms | Pinned UniMorph Arabic sources documented in WebExtension | Derived tables: CC BY-SA 3.0; see WebExtension `src/lex/semitic/lemma-data/NOTICE.md` and `README-UniMorph-Arabic.md` | `web_extension/src/lex/semitic/lemma-data/` | **Runtime (MSA)**. MSA lexical/morphological evidence; not a Palestinian morphology resource. |
+| Arabic E-Book Corpus | Hallberg (2024), version 1 | Source editions public domain or CC BY 4.0 as documented; see WebExtension tashkeel NOTICE | `web_extension/src/lex/tashkeel/model-data.js` and its source documentation | **Runtime (MSA tashkeel statistics)**. |
+| BAREC-10M | Pinned revision documented in WebExtension NOTICE | CC BY-SA 4.0 for the documented selected source material; check source notice | `web_extension/src/lex/tashkeel/` | **Runtime (MSA tashkeel statistics)**. |
+| ClArTTS, Nahw Arabic Tashkeel Speech, ArVoice, LibreTexts selections, Tanzil | Revisions, selections, and weights documented in WebExtension tashkeel NOTICE | Source-specific terms; Tanzil retains publisher terms; see notice | `web_extension/src/lex/tashkeel/` | **Runtime (MSA tashkeel statistics)**. Not Palestinian dialect training data. |
+| aynayn-datalog | Integrated Prolog/Datalog engine and JS/browser runtime | MPL-2.0 as recorded with the vendored library | `web_extension/tools/aynayn-datalog/`; build integration in `web_extension/tools/build-palestinian-datalog.mjs` | **Runtime / Research**. Rule engine, not a linguistic corpus. |
+
+## Candidate resources discussed but not found integrated in the audited workspace
+
+These entries record research leads, not claims of local availability or verified license clearance.
+
+| Resource | Potential value | Access / license note | Status |
+|---|---|---|---|
+| Curras | Palestinian corpus with morphological annotation; could supply dialect-specific morphosyntactic features | Reported CC BY 4.0; download access may require institutional affiliation. Verify the exact release and terms | **Not found locally; acquisition pending** |
+| Baladi | Lebanese varieties; useful for identifying shared Levantine processes and dialect contrasts | Verify release-specific license and dialect labels | **Not found locally** |
+| CAMeL Morph / CAMeL Tools | Morphological analysis/generation, including Levantine resources where available | Code and database licenses may differ; inspect the exact database and version. UniMorph's CalimaStar-derived data does not mean CAMeL Morph is integrated | **Indirect lineage only; not integrated as a runtime analyzer** |
+| MADAR | Parallel dialect material including Jerusalem Arabic | Research/non-commercial restrictions have been reported; verify the specific release terms. Do not ship or train commercial assets without clearance | **Not found locally; research-only candidate** |
+| PADIC | Parallel Arabic dialect corpus | GPLv3 has been reported for the relevant distribution; verify data and annotation licensing separately | **Not found locally** |
+| UD Arabic-PADT | Morphological and syntactic annotations | CC BY-NC-SA 3.0 reported; non-commercial restrictions make it unsuitable for commercial product integration absent permission | **Not found locally** |
+| UD Arabic-NYUAD | Morphological and syntactic annotations | Verify treebank license and underlying text rights separately; annotation license does not automatically license source text | **Not found locally** |
+| Apertium | Declarative finite-state morphology/translation rules; possible design reference | Check each language-pair package and its data license separately | **Not found locally** |
+| CODA conventions/tools | Consistent dialect orthographic normalization | A normalization standard is not itself a licensed corpus; identify the specific implementation/data | **Not integrated as a dedicated normalizer** |
+
+## Experiment index
+
+- [Astra R01–R26 Datalog rule audit](datalog-rule-audit.md) — maps the proposed rules to current implementation, guardrails, and outstanding hypotheses.
+
+The following index links the substantive experiments found in this research repository. Scripts are linked where identifiable; generated files under `build/` are experimental outputs and should not be treated as source-of-truth without checking their producing script and metadata.
+
+### Maknuune and lexical/phonetic alignment
+
+- [Maknuune analysis](maknuune-analysis.md) — corpus structure, CAPHI++ and lexical analysis.
+- [Palestinian lexicon notes](palestinian-lexicon.md) — curated lexical findings and integration notes.
+- [Alignment script](../scripts/align-maknuune.py), [analysis script](../scripts/analyze-maknuune.py), [unified export builder](../scripts/build-maknuune-unified.py).
+- Outputs: `build/maknuune-aligned.jsonl`, `build/maknuune-alignment-summary.json`, `build/maknuune-analysis.json`, `build/maknuune-unified.jsonl`, `build/maknuune-unified-summary.json`, `build/maknuune-extra-candidates.jsonl`, `build/maknuune-short-o.jsonl`.
+
+### SHAMS morphology and phonetic context
+
+- [Morphology audit](shams-morphology-audit.md) — morphology coverage and analysis quality.
+- [Morphology quality audit](shams-morphology-quality-audit.md) — reliability limitations of automatic analyses.
+- [Morphology–phonetic associations](shams-morphology-phonetic-associations.md) — association analysis for candidate conditional rules.
+- Scripts: [SHAMS morphology audit](../scripts/audit-shams-morphology.cjs), [morphological features](../scripts/analyze-shams-morph-features.cjs), [phonetic features](../scripts/analyze-shams-phonetic-features.cjs), [morphology join audit](../scripts/audit-morphology-join.py), [conflict audit](../scripts/audit-shams-conflicts.py).
+- Outputs include `build/morphology-full.jsonl`, `build/morphology-full-summary.json`, `build/morphology-sidecar.jsonl`, `build/morphology-join-audit.json`, `build/dialect-audit.json`, and `build/conflict-review-summary.json`.
+
+### Rule/context experiments and Palestinian layer
+
+- [First context experiment](first-context-experiment.md) — initial context-dependent rule investigation.
+- [Palestinian layer prototype](palestinian-layer-prototype.md) — design and early implementation experiments.
+- [Context evaluation](../scripts/evaluate-context.cjs), [Palestinian layer evaluation](../scripts/evaluate-palestinian-layer.cjs), [family vowel evaluation](../scripts/evaluate-shams-family.py), [weighted vowel evaluation](../scripts/evaluate-weighted-vowels.py).
+- Relevant outputs: `build/lexical-*.json`, `build/family-weighted-baseline.json`, `build/context-counts.json`, `build/alignment-summary.json`.
+
+### Levanti and neural-model experiments (historical research; not current runtime architecture)
+
+- [Levanti → SHAMS transfer](levanti-to-shams-transfer.md) — transfer evaluation.
+- [Levanti Hebrew diacritizer](levanti-hebrew-diacritizer.md) — transliteration/diacritization experiment.
+- [ONNX Runtime Web prototype](onnx-runtime-web-prototype.md) — browser inference feasibility.
+- Scripts: [transfer evaluation](../scripts/evaluate-levanti-to-shams-transfer.cjs), [neural tensor preparation](../scripts/prepare-neural-tensors.py), [neural training](../scripts/train-neural-checkpoints.py), [neural ONNX export](../scripts/export-neural-onnx.py), [Levanti Hebrew training](../scripts/train-levanti-hebrew-diacritizer.cjs).
+- Outputs include `build/levanti-to-shams-transfer-evaluation.json`, `build/levanti-hebrew-diacritizer-evaluation.json`, and historical neural checkpoints/reports. These artifacts document prior research and do not imply that the Palestinian neural runtime remains active.
+
+### Reproduction and interpretation
+
+- Inspect each script's CLI arguments and input paths before rerunning; many outputs are generated under `build/`.
+- Record command, code revision, input corpus revision, split, random seed, metrics, and output path for every new run.
+- Treat old results as historical until reproduced against the current source and current evaluation protocol.
+- Keep SHAMS holdout untouched during rule discovery and weight fitting. If speaker IDs are absent, report the limitation explicitly and seek a speaker-labelled independent test set.
+- Report CER and WER separately, alongside coverage and per-phenomenon metrics. Document whether optional sukun is ignored in scoring.
+- Keep the Arabic source and MSA tashkeel unchanged in dialect-transliteration experiments; apply dialectal changes only in the target transliteration layer.
+
+## Maintenance
+
+Update this catalogue whenever a resource is added, removed, version-bumped, re-licensed, newly integrated into runtime, or used in a substantive experiment. Update the experiment index with direct links to the report, scripts, inputs, outputs, and evaluation split. Do not infer license permissions from a dataset name or from a library's code license.
