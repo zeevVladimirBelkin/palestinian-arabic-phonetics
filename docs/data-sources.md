@@ -19,6 +19,7 @@ This catalogue distinguishes data shipped in AynAyn, research-only material, and
 | Arabic E-Book Corpus | Hallberg (2024), version 1 | Source editions public domain or CC BY 4.0 as documented; see WebExtension tashkeel NOTICE | `web_extension/src/lex/tashkeel/model-data.js` and its source documentation | **Runtime (MSA tashkeel statistics)**. |
 | BAREC-10M | Pinned revision documented in WebExtension NOTICE | CC BY-SA 4.0 for the documented selected source material; check source notice | `web_extension/src/lex/tashkeel/` | **Runtime (MSA tashkeel statistics)**. |
 | ClArTTS, Nahw Arabic Tashkeel Speech, ArVoice, LibreTexts selections, Tanzil | Revisions, selections, and weights documented in WebExtension tashkeel NOTICE | Source-specific terms; Tanzil retains publisher terms; see notice | `web_extension/src/lex/tashkeel/` | **Runtime (MSA tashkeel statistics)**. Not Palestinian dialect training data. |
+| Rawi Ensemble INT8 | TigreGotico; [revision de3fca3a2f24cf7315a955ba09f73def025209d8](https://huggingface.co/TigreGotico/rawi-ensemble/tree/de3fca3a2f24cf7315a955ba09f73def025209d8) | Apache 2.0; see bundled NOTICE and LICENSE | `web_extension/src/lex/tashkeel/inference/vendor/rawi/` | **Runtime (MSA neural tashkeel)**; evaluated offline with the same word/passages encoding and INT8 model, CPU ONNX Runtime. |
 | aynayn-datalog | Integrated Prolog/Datalog engine and JS/browser runtime | MPL-2.0 as recorded with the vendored library | `web_extension/tools/aynayn-datalog/`; build integration in `web_extension/tools/build-palestinian-datalog.mjs` | **Runtime / Research**. Rule engine, not a linguistic corpus. |
 
 ## Candidate resources discussed but not found integrated in the audited workspace
@@ -39,7 +40,23 @@ These entries record research leads, not claims of local availability or verifie
 
 ## Experiment index
 
+- [MSA deterministic first-stage audit (2026-12-24)](msa-unconditional-stage1-audit-2026-12-24.md) — inventory of source/morphology/syntax-based recovery and a research-only Datalog prototype for unanimous article-split and bound-preposition rules.
+  - Rules: [MSA Datalog prototype](../prototype/msa-unconditional.pl); [synthetic consensus tests](../tests/test-msa-unconditional-datalog.cjs); [JS/Datalog parity tests](../tests/test-msa-unconditional-parity.cjs).
 - [Astra R01–R26 Datalog rule audit](datalog-rule-audit.md) — maps the proposed rules to current implementation, guardrails, and outstanding hypotheses.
+- [Datalog stage 2 comparison (2026-12-24)](datalog-stage2-comparison-2026-12-24.md) — deterministic-rule corrections and Dev/Holdout comparison; documents the speaker-ID limitation and the small Holdout regression.
+  - Scripts: [Dev diagnostic](../scripts/benchmark-palestinian-datalog-dev.cjs), [one-time Holdout evaluation](../scripts/benchmark-palestinian-datalog-holdout.cjs), [Smart Latin normalizer and metrics](../scripts/benchmark-romanization-normalized.cjs).
+  - Outputs: [Dev results](../results/shams-urban-datalog-dev-diagnostic.json), [Holdout results](../results/shams-urban-datalog-holdout-results.json).
+
+- [SHAMS Arabic diacritization comparison](../../levanti/shams-urban-raw-system-comparison.md) — all 230 rows, unified mark inventory, optional-sukun exclusion, absolute wrong-inserted-mark count (FP) as the primary metric, with FN reported separately. Scripts: [raw diacritics](../../levanti/score-shams-raw-diacritics.py), [coverage](../../levanti/score-shams-coverage.py); machine-readable outputs: [main](../../levanti/shams-urban-diacritic-comparison.json), [coverage](../../levanti/shams-urban-coverage-diacritic-results.json).
+- [MSA cross-domain FP comparison](../../levanti/msa-crossdomain-fp-results-2026-12-24.md) — all four benchmarked modes (Rawi, Statistical, Balanced, Higher coverage) and Levanti FP32/INT8 on WikiNewsMax and Wild2Max_test, with absolute FP primary and FN separate. Script: [benchmark](../../levanti/benchmark-msa-crossdomain.py); output: [machine-readable results](../../levanti/msa-crossdomain-results.json).
+- [MSA genre-corpus audit (2026-12-24)](../../levanti/msa-genre-corpus-audit-2026-12-24.md) — inventory and vocalization-density analysis of Qur'an, HadithEnc, modern prose and poetry candidates; no training or threshold tuning. Script: [corpus audit](../../levanti/audit-msa-genre-corpora.py); output: [machine-readable summary](../../levanti/msa-genre-corpus-audit-2026-12-24.json).
+- [MSA genre-profile comparison (2026-12-24)](../../levanti/msa-genre-profile-comparison-2026-12-24.md) — research-only Traditional/Classical, Modern Prose and Modern Poetry model builds compared with the global model in Statistical-only mode on WikiNewsMax and Wild2Max_test; absolute FP primary, FN separate. Scripts: [prepare profile inputs](../../levanti/prepare-msa-genre-profile-inputs.py), [evaluate profiles](../../levanti/evaluate-msa-genre-profiles.cjs), [prepare exact gold mapping](../../levanti/prepare-msa-genre-gold-map.py); results: [JSON](../../levanti/msa-genre-profile-holdout-results-2026-12-24.json). Generated models/manifests remain under the extension's ignored research temp directory.
+- [Unconditional-only Palestinian diagnostic](../../levanti/unconditional-only-fp-results-2026-12-24.md) — 113,759 aligned rows; 39,697 wrong inserted marks (7.57%) after optional-sukun exclusion. This is dialectal-reference diagnostics, not an MSA gold score. Script: [unconditional benchmark](../../levanti/unconditional.cjs); output: [result and error inventory](../../levanti/unconditional-results.json).
+- [Datalog comparison with Rawi MSA modes (2026-12-24)](datalog-rawi-modes-2026-12-24.md) — same SHAMS partitions, Balanced and Higher coverage, actual INT8 inference, direct mark provenance and MSA-only control.
+  - Script: [benchmark Rawi modes](../scripts/benchmark-palestinian-rawi-modes.cjs); [normalizer](../scripts/benchmark-romanization-normalized.cjs).
+  - Inputs: local `research/levanti/shams-urban-eval.jsonl`, `shams-urban-split.json`, cached `shams-urban-levanti-raw-predictions.json`; model and vocabulary identified above (hashes in results). SHAMS records are not redistributed.
+  - Outputs: [Dev](../results/shams-urban-rawi-dev.json), [retrospective Holdout](../results/shams-urban-rawi-holdout.json).
+- [Paired comparison after the feminine imala fix](datalog-imala-comparison.md) — the same SHAMS Dev and Holdout partitions, with CER, WER and VER before and after the commit. The report links the benchmark, input protocol, and four aggregate JSON files.
 
 The following index links the substantive experiments found in this research repository. Scripts are linked where identifiable; generated files under `build/` are experimental outputs and should not be treated as source-of-truth without checking their producing script and metadata.
 
@@ -71,7 +88,7 @@ The following index links the substantive experiments found in this research rep
 - [Levanti Hebrew diacritizer](levanti-hebrew-diacritizer.md) — transliteration/diacritization experiment.
 - [ONNX Runtime Web prototype](onnx-runtime-web-prototype.md) — browser inference feasibility.
 - Scripts: [transfer evaluation](../scripts/evaluate-levanti-to-shams-transfer.cjs), [neural tensor preparation](../scripts/prepare-neural-tensors.py), [neural training](../scripts/train-neural-checkpoints.py), [neural ONNX export](../scripts/export-neural-onnx.py), [Levanti Hebrew training](../scripts/train-levanti-hebrew-diacritizer.cjs).
-- Outputs include `build/levanti-to-shams-transfer-evaluation.json`, `build/levanti-hebrew-diacritizer-evaluation.json`, and historical neural checkpoints/reports. These artifacts document prior research and do not imply that the Palestinian neural runtime remains active.
+- Outputs include `build/levanti-to-shams-transfer-evaluation.json`, `build/levanti-hebrew-diacritizer-evaluation.json`, and historical neural checkpoints/reports. The updated [Levanti v1 FP-primary benchmark output](../../levanti/benchmark-results-fp-primary.jsonl) reports the absolute wrong-mark count and excludes optional sukun; its [benchmark script](../../levanti/benchmark.py) retains the same rule. These artifacts document prior research and do not imply that the Palestinian neural runtime remains active.
 
 ### Reproduction and interpretation
 
@@ -79,7 +96,9 @@ The following index links the substantive experiments found in this research rep
 - Record command, code revision, input corpus revision, split, random seed, metrics, and output path for every new run.
 - Treat old results as historical until reproduced against the current source and current evaluation protocol.
 - Keep SHAMS holdout untouched during rule discovery and weight fitting. If speaker IDs are absent, report the limitation explicitly and seek a speaker-labelled independent test set.
-- Report CER and WER separately, alongside coverage and per-phenomenon metrics. Document whether optional sukun is ignored in scoring.
+- For every Arabic tashkeel comparison table, put the **absolute false-positive count (wrong inserted marks, FP)** first. Also report FP as a percentage of inserted marks and missed marks (FN) separately; do not let a low FP count conceal under-marking.
+- Use one shared mark inventory (tanwin, fatha, kasra, damma, shadda, sukun and dagger alif). Ignore optional sukun except on waw/ya, where it can distinguish a consonant. Apply this exclusion to every system and mode, not just AynAyn.
+- Report CER/WER separately for downstream transliteration tables; they are not substitutes for mark-level FP/FN. Document the target layer and reference when the MSA input is compared with dialectal output.
 - Keep the Arabic source and MSA tashkeel unchanged in dialect-transliteration experiments; apply dialectal changes only in the target transliteration layer.
 
 ## Maintenance

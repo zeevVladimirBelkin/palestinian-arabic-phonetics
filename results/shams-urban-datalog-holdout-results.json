@@ -1,0 +1,156 @@
+{
+  "dataset": "SHAMS Palestinian/Urban speaker-unverified holdout",
+  "grouping": "source + original_file (fallback title/segment prefix); no speaker ID exposed; groups are not guaranteed speakers",
+  "rows": 77,
+  "reference": "SHAMS human transliteration, normalized as in benchmark-romanization-normalized.cjs",
+  "results": [
+    {
+      "system": "legacy-js",
+      "input": "vocalized_transcript",
+      "restoreArabicSourceHarakat": false,
+      "elapsedMs": 1348,
+      "CER": 15.437366656507162,
+      "WER": 62.692967409948544,
+      "VER": 19.766990291262136,
+      "neutralCER": 13.307926829268293,
+      "neutralWER": 56.946826758147516,
+      "exact": 0,
+      "referenceChars": 6562,
+      "referenceWords": 1166,
+      "referenceVowels": 2575
+    },
+    {
+      "system": "datalog-deterministic",
+      "input": "vocalized_transcript",
+      "restoreArabicSourceHarakat": false,
+      "elapsedMs": 19429,
+      "CER": 15.559280707101493,
+      "WER": 62.95025728987993,
+      "VER": 19.92233009708738,
+      "neutralCER": 13.414634146341463,
+      "neutralWER": 57.2041166380789,
+      "exact": 0,
+      "referenceChars": 6562,
+      "referenceWords": 1166,
+      "referenceVowels": 2575
+    },
+    {
+      "system": "legacy-js",
+      "input": "transcription",
+      "restoreArabicSourceHarakat": true,
+      "elapsedMs": 1827,
+      "CER": 35.67509905516611,
+      "WER": 91.59519725557462,
+      "VER": 61.47572815533981,
+      "neutralCER": 33.0640243902439,
+      "neutralWER": 88.8507718696398,
+      "exact": 0,
+      "referenceChars": 6562,
+      "referenceWords": 1166,
+      "referenceVowels": 2575
+    },
+    {
+      "system": "datalog-deterministic",
+      "input": "transcription",
+      "restoreArabicSourceHarakat": true,
+      "elapsedMs": 19509,
+      "CER": 35.949405669003355,
+      "WER": 91.68096054888508,
+      "VER": 61.63106796116505,
+      "neutralCER": 33.323170731707314,
+      "neutralWER": 88.93653516295026,
+      "exact": 0,
+      "referenceChars": 6562,
+      "referenceWords": 1166,
+      "referenceVowels": 2575
+    },
+    {
+      "system": "Levanti-FP32-then-MSA-transliteration",
+      "input": "Levanti predicted Arabic",
+      "elapsedMs": 810,
+      "CER": 24.41328863151478,
+      "WER": 80.61749571183533,
+      "VER": 36.77669902912621,
+      "neutralCER": 23.26219512195122,
+      "neutralWER": 78.8164665523156,
+      "exact": 0,
+      "referenceChars": 6562,
+      "referenceWords": 1166,
+      "referenceVowels": 2575
+    },
+    {
+      "system": "Levanti-INT8-then-MSA-transliteration",
+      "input": "Levanti predicted Arabic",
+      "elapsedMs": 736,
+      "CER": 24.535202682109112,
+      "WER": 80.78902229845626,
+      "VER": 36.970873786407765,
+      "neutralCER": 23.384146341463413,
+      "neutralWER": 78.98799313893653,
+      "exact": 0,
+      "referenceChars": 6562,
+      "referenceWords": 1166,
+      "referenceVowels": 2575
+    }
+  ],
+  "behavioralParity": [
+    {
+      "input": "vocalized_transcript",
+      "rawOutputMismatches": 16,
+      "normalizedOutputMismatches": 16,
+      "firstRawMismatchIds": [
+        "46661_2",
+        "PAL_16",
+        "PAL_17",
+        "PAL_18",
+        "PAL_26",
+        "PAL_31",
+        "PAL_34",
+        "PAL_37",
+        "PAL_40",
+        "PAL_42"
+      ],
+      "firstNormalizedMismatchIds": [
+        "46661_2",
+        "PAL_16",
+        "PAL_17",
+        "PAL_18",
+        "PAL_26",
+        "PAL_31",
+        "PAL_34",
+        "PAL_37",
+        "PAL_40",
+        "PAL_42"
+      ]
+    },
+    {
+      "input": "transcription",
+      "rawOutputMismatches": 33,
+      "normalizedOutputMismatches": 33,
+      "firstRawMismatchIds": [
+        "46661_2",
+        "46672_3",
+        "PAL_16",
+        "PAL_17",
+        "PAL_21",
+        "PAL_22",
+        "PAL_26",
+        "PAL_31",
+        "PAL_32",
+        "PAL_33"
+      ],
+      "firstNormalizedMismatchIds": [
+        "46661_2",
+        "46672_3",
+        "PAL_16",
+        "PAL_17",
+        "PAL_21",
+        "PAL_22",
+        "PAL_26",
+        "PAL_31",
+        "PAL_32",
+        "PAL_33"
+      ]
+    }
+  ]
+}

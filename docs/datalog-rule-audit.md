@@ -19,21 +19,21 @@ Date: 2026-12-24. This is a source-to-implementation audit, not a claim that eve
 | R04 | Article initial /e/ in selected el-profile | `definite-article` vowel action | Implemented; profile-specific convention, not universal Palestinian. |
 | R05 | Solar assimilation and gemination | `article_assimilation/1`, sun-letter inventory, renderer-owned gemination | Implemented; ensure no duplicate gemination. |
 | R06 | Elide article vowel after pronounced proclitic | `prefixed-article-elision` consume action | Implemented with explicit proclitic and mater guards. |
-| R07 | Silent final ة in absolute state | `silent_ta_marbuta/1` with regular feminine ending and absolute state | Implemented. |
-| R08 | Pronounce ة as /t/ in construct state | construct-state handling in runtime projection | Implemented; do not infer idafa from adjacency alone. |
-| R09 | Feminine ending /e/ after trigger consonants | `candidate_vowel/3` R09, absolute state, regular feminine morphology, trigger inventory | Implemented with guardrails; needs broader corpus validation. |
-| R10 | Preserve /a/ after blockers | `candidate_vowel/3` R10 and blocker inventory | Implemented with guardrails; blocker classes are not exceptionless. |
+| R07 | Silent final ة when the dialectal context establishes no /t/ | `ta_marbuta_state/2` yields `silent`/`pronounced` for the `alternating` system and `never` for the profile-level `invariant-h` system; Hebrew and Smart Latin renderers follow the system and token state | Implemented with guardrails; unknown remains unknown rather than being coerced to silent. |
+| R08 | Pronounce ة as /t/ in construct state | `ta_marbuta_state/2` yields `pronounced` from explicit/unanimous construct-state evidence | Implemented with guardrails; adjacency alone is not proof of idafa. |
+| R09 | Feminine ending /e/ after trigger consonants | `candidate_vowel/3` R09, regular feminine ending and trigger inventory; independent of tāʾ marbūṭa state | Implemented with guardrails; uses only original/unconditional vowel evidence. |
+| R10 | Preserve /a/ after blockers | `candidate_vowel/3` R10, regular feminine ending and blocker inventory; independent of tāʾ marbūṭa state | Implemented with guardrails; blocker classes are not exceptionless. |
 | R11 | /-āra/ ending → /-āra/ rather than general imala | `special_feminine_ara` and R11 candidate | Implemented with additional `regular_feminine_ending` and `confirmed_mater` guards added in this pass. |
 | R12 | /-ūra/ ending | `special_feminine_ura` and R12 candidate | Implemented with additional `regular_feminine_ending` and `confirmed_mater` guards added in this pass. |
 | R13 | Lexical feminine-vowel exceptions | `feminine_lexical_vowel/2` and R13 candidate | Implemented; current lexical facts are sparse and should be expanded only from reviewed evidence. |
 | R14 | /ay/ → /ē/ | Confirmed /ay/ and lexical diphthong facts; action requires reliable fatha and reliable sukun | Implemented with conservative lexical/provenance guards. |
 | R15 | /aw/ → /ō/ | Confirmed /aw/ and lexical diphthong facts; action requires reliable fatha and reliable sukun | Implemented with conservative lexical/provenance guards. |
 | R16 | Recover glide from confirmed lemma | `lexical_diphthong/2`, `confirmed_stem/1`, compatible bare carrier | Implemented with guardrails; MSA morphology is evidence, not gold. |
-| R17 | 3ms possessive ه after consonantal stem → /o/ and silent h | Masculine possessive recognition and suffix/vowel actions | Implemented with guardrails; distinguish confirmed suffix from lexicalized final ه. |
-| R18 | Block R17 after long vowel | `not long_vowel_carrier(Prev)` in suffix actions | Implemented. |
+| R17 | 3ms possessive ه after consonantal stem → short /o/ and silent h | Strict Maknuune/CAPHI++ suffix forms plus confirmed 3ms morphology; vowel transfer to preceding consonant | Implemented with guardrails; only confirmed suffixes, not every final ه. |
+| R18 | Block R17 after long vowel | `not long_vowel_carrier(Prev)` in suffix actions | Implemented; forms such as فيه remain outside R17 and need separate evidence. |
 | R19 | Shorten 3fs suffix /hā/ → /ha/ in selected class | No active Datalog action | Research only; requires dialect/region-stratified evidence. |
 | R20 | ق → /ʔ/ in inherited urban lexemes, retain exceptions | `consonant_reflex/3`, `inherited_stem/1`, exceptions | Implemented with lexical gate; do not generalize to names, learned/religious vocabulary or all qaf tokens. |
-| R21 | ث → /t/ in inherited urban lexemes | `consonant_reflex/3` and inherited-stem gate | Implemented with lexical gate and exceptions. |
+| R21 | ث → /t/ in attested lexical items | Broad reflex removed; only reviewed lexical exceptions such as كثير → /ktīr/ remain | Implemented only as lexical exceptions; do not generalize to inherited stems such as ثاني. |
 | R22 | ذ → /d/ in inherited urban lexemes | Same consonant-reflex mechanism | Implemented with lexical gate and exceptions. |
 | R23 | ظ → /ḍ/ in inherited urban lexemes | Same consonant-reflex mechanism | Implemented with lexical gate and exceptions. |
 | R24 | Delete initial short vowel in reducible patterns | No active deletion action | Research only. Requires validated stress, morphology, and attested onset evidence. |
@@ -56,10 +56,21 @@ Date: 2026-12-24. This is a source-to-implementation audit, not a claim that eve
 - Removed a temporary `TANWIN TRACE` console dump from the source Datalog adapter.
 - Added regression coverage for the existing R11/R12 positive examples. The first attempted negative test on unvocalized spellings was discarded because the MSA unconditional stage can legitimately supply the missing vowel; spelling-only tests would have misrepresented the actual pipeline.
 
+## Changes in the 2026-12-24 follow-up
+
+- Replaced the old unconditional/absolute-state tāʾ marbūṭa deletion path with explicit profile system plus token state. `taMarbutaSystem` distinguishes `alternating` from `invariant-h`; token state is `unknown`, `silent`, `pronounced`, or `never`. The Hebrew and Smart Latin renderers follow both levels; uncertain cases remain uncertain.
+- Removed the no-analysis fallback that silently inferred absolute state. Morphology-derived absolute/construct state now requires unanimous compatible analyses; explicit syntax can still establish either state.
+- Decoupled R09/R10 vowel quality from grammatical state. Imala changes the preceding vowel independently of whether final /t/ is restored.
+- Allowed R09/R10 on structurally regular feminine endings without a morphology result, but retained the original/unconditional vowel-provenance guard.
+- Removed the broad ث → /t/ reflex. Retained the reviewed lexical exception كثير → /ktīr/; other lexemes such as ثاني preserve /ṯ/.
+- Corrected the consonant-exception action contract so the target consonant reaches the renderer. Added the Hebrew mapping for target ت.
+- Updated the benchmark normalizer to preserve unresolved `ẗ` instead of scoring it as silent /t/.
+
 ## Verification
 
-- `node tools/build-palestinian-datalog.mjs` — compiled 493 clauses.
-- `node --experimental-vm-modules test/urban-palestinian-reading.cjs` — passed for src, Chrome and Firefox.
-- `node --experimental-vm-modules test/arabic-syntax.cjs` — passed.
-- `node --experimental-vm-modules test/tashkeel-provenance.cjs` — passed.
-- `git diff --check` still reports pre-existing trailing blank lines at EOF in unrelated tracked files (third-party notices, syntax-evidence copies, and the existing test file). No unrelated whitespace cleanup was performed.
+- `node tools/build-palestinian-datalog.mjs` — compiled 496 clauses; `--check` confirms the generated program is current.
+- `node --experimental-vm-modules test/urban-palestinian-reading.cjs` — passed for src, Chrome and Firefox, including synthetic `alternating` and `invariant-h` tāʾ marbūṭa profiles.
+- `node --experimental-vm-modules test/arabic-syntax.cjs` and `test/tashkeel-provenance.cjs` — passed.
+- Dev and Holdout comparisons are recorded in [the stage-2 report](datalog-stage2-comparison-2026-12-24.md). The Holdout was run once after rule changes and not used for tuning.
+- Holdout is only source/original-file grouped; speaker independence is unverified.
+- No commit or push was made.
