@@ -19,9 +19,9 @@ Date: 2026-12-24. This is a source-to-implementation audit, not a claim that eve
 | R04 | Article initial /e/ in selected el-profile | `definite-article` vowel action | Implemented; profile-specific convention, not universal Palestinian. |
 | R05 | Solar assimilation and gemination | `article_assimilation/1`, sun-letter inventory, renderer-owned gemination | Implemented; ensure no duplicate gemination. |
 | R06 | Elide article vowel after pronounced proclitic | `prefixed-article-elision` consume action | Implemented with explicit proclitic and mater guards. |
-| R07 | Silent final ة when the dialectal context establishes no /t/ | `ta_marbuta_state/2` yields `silent`/`pronounced` for the `alternating` system and `never` for the profile-level `invariant-h` system; Hebrew and Smart Latin renderers follow the system and token state | Implemented with guardrails; unknown remains unknown rather than being coerced to silent. |
+| R07 | Vowel ending for final ة | `ta_marbuta_state/2` yields `silent` in resolved absolute state under `alternating` and `never` under `invariant-h`. | Implemented with guardrails. Unresolved state stays `unknown`. |
 | R08 | Pronounce ة as /t/ in construct state | `ta_marbuta_state/2` yields `pronounced` from explicit/unanimous construct-state evidence | Implemented with guardrails; adjacency alone is not proof of idafa. |
-| R09 | Feminine ending /e/ after trigger consonants | `candidate_vowel/3` R09, regular feminine ending and trigger inventory; independent of tāʾ marbūṭa state | Implemented with guardrails; uses only original/unconditional vowel evidence. |
+| R09 | Feminine ending /e/ after trigger consonants | `candidate_vowel/3` R09 uses regular feminine ending structure and the trigger inventory. The vowel is resolved independently of the final consonant. | Implemented with guardrails. A vowel action can use reliable vowel evidence or a confirmed regular feminine formation with compatible or missing pointing. |
 | R10 | Preserve /a/ after blockers | `candidate_vowel/3` R10, regular feminine ending and blocker inventory; independent of tāʾ marbūṭa state | Implemented with guardrails; blocker classes are not exceptionless. |
 | R11 | /-āra/ ending → /-āra/ rather than general imala | `special_feminine_ara` and R11 candidate | Implemented with additional `regular_feminine_ending` and `confirmed_mater` guards added in this pass. |
 | R12 | /-ūra/ ending | `special_feminine_ura` and R12 candidate | Implemented with additional `regular_feminine_ending` and `confirmed_mater` guards added in this pass. |
@@ -65,6 +65,14 @@ Date: 2026-12-24. This is a source-to-implementation audit, not a claim that eve
 - Removed the broad ث → /t/ reflex. Retained the reviewed lexical exception كثير → /ktīr/; other lexemes such as ثاني preserve /ṯ/.
 - Corrected the consonant-exception action contract so the target consonant reaches the renderer. Added the Hebrew mapping for target ت.
 - Updated the benchmark normalizer to preserve unresolved `ẗ` instead of scoring it as silent /t/.
+
+## Current ta marbuta rendering
+
+The `alternating` system uses explicit syntax or agreement among morphological analyses to resolve absolute or construct state. A grammatical case can be known in an urban reading with silent case endings. A final short case vowel alone leaves the pronunciation state unresolved.
+
+When the preceding vowel is represented, Hebrew uses tav for `pronounced` and shows `[ת]` for `silent` when comments are enabled. With comments suppressed, `silent` uses final `ה` without mappiq. The `never` state uses that vowel-ending spelling in both modes. Comments flag `unknown` with a vertical bar before tav. The default spelling that supplies the preceding vowel can retain `ַ|ת` even for a resolved state.
+
+Smart Latin uses `t` for `pronounced` and `ẗ` for `unknown`. Both `silent` and `never` use `[ẗ]` with comments. Suppressing comments omits that annotation and keeps the vowel reading. Strict ISO 233 always writes `ẗ` for the source letter.
 
 ## Verification
 
