@@ -41,6 +41,8 @@ These entries record research leads, not claims of local availability or verifie
 
 ## Experiment index
 
+- [Arabic Datalog candidate and dependency diagnostics](../../../web_extension/docs/arabic-datalog-stage-diagnostics.md) — offline evaluation on 200 unvocalized UD Arabic-PADT r2.17 development sentences, Git blob `c2fba0cb39cf10a5e9b09a3bb83d9bcfd9f73e2d`, CC BY-NC-SA 3.0. The [script](../../../web_extension/tools/diagnose-arabic-datalog-stages.cjs) traces lexical candidates, packet facts, and observed inference stages for [16-word](../../../syntax-training/results/arabic-datalog-stages-w16-dev.json) and [24-word](../../../syntax-training/results/arabic-datalog-stages-w24-dev.json) windows. The report links the [local development input](../../../syntax-training/corpora/ar_padt-ud-dev.conllu), the exact-parity control, and the feature and dependency metrics. The evaluation corpus and derived diagnostic data stay outside runtime and release artifacts.
+
 - [MSA deterministic first-stage audit (2026-12-24)](msa-unconditional-stage1-audit-2026-12-24.md) — inventory of source/morphology/syntax-based recovery and a research-only Datalog prototype for unanimous article-split and bound-preposition rules.
   - Rules: [MSA Datalog prototype](../prototype/msa-unconditional.pl); [synthetic consensus tests](../tests/test-msa-unconditional-datalog.cjs); [JS/Datalog parity tests](../tests/test-msa-unconditional-parity.cjs).
 - [Astra R01–R26 Datalog rule audit](datalog-rule-audit.md) — maps the proposed rules to current implementation, guardrails, and outstanding hypotheses.
